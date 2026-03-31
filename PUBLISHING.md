@@ -37,7 +37,7 @@ git commit -m "chore: bump to v1.0.1"
 git push origin main
 
 # 3. Create a GitHub Release
-#    - Go to: https://github.com/yourusername/MauiFrame/releases/new
+#    - Go to: https://github.com/Isaac-Zimba-J/MauiFrame/releases/new
 #    - Tag: v1.0.1  (must match the version in csproj)
 #    - Title: v1.0.1
 #    - Describe changes from CHANGELOG.md
@@ -56,7 +56,7 @@ git push origin main
 
 ```bash
 # 1. Clone and restore
-git clone https://github.com/yourusername/MauiFrame
+git https://github.com/Isaac-Zimba-J/MauiFrame.git
 cd MauiFrame
 dotnet restore src/MauiFrame.Core/MauiFrame.Core.csproj
 

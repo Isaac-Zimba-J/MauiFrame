@@ -4,7 +4,7 @@ A production-grade, reusable MVVM framework for .NET MAUI — designed as a clea
 
 [![NuGet](https://img.shields.io/nuget/v/MauiFrame.Core.svg)](https://www.nuget.org/packages/MauiFrame.Core)
 [![NuGet](https://img.shields.io/nuget/v/MauiFrame.svg)](https://www.nuget.org/packages/MauiFrame)
-[![CI](https://github.com/yourusername/MauiFrame/actions/workflows/ci.yml/badge.svg)](https://github.com/yourusername/MauiFrame/actions)
+[![CI](https://github.com/Isaac-Zimba-J/MauiFrame/actions/workflows/ci.yml/badge.svg)](https://github.com/Isaac-Zimba-J/MauiFrame/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ---
