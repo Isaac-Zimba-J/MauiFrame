@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- NuGet Package Metadata -->
+    <PackageId>MauiFrame.Core</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>MauiFrame Contributors</Authors>
+    <Company>MauiFrame</Company>
+    <Description>Core abstractions and BaseViewModel for MauiFrame — a production-grade, reusable MVVM framework for .NET MAUI.</Description>
+    <PackageTags>maui;mvvm;viewmodel;navigation;framework;plugin;dotnet</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/yourusername/MauiFrame</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/yourusername/MauiFrame</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <!-- Use the shared framework — no NuGet restore needed, already on disk -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

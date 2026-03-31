@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:BasePage
+    x:Class="MauiFrame.Sample.Pages.CartPage"
+    x:TypeArguments="viewmodels:CartViewModel"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:MauiFrame.Sample.Pages"
+    xmlns:viewmodels="clr-namespace:MauiFrame.Sample.ViewModels"
+    xmlns:models="clr-namespace:MauiFrame.Sample.Models"
+    Title="{Binding Title}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- Loading -->
+        <ActivityIndicator Grid.Row="0"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Center" HorizontalOptions="Center"/>
+
+        <!-- Error -->
+        <VerticalStackLayout Grid.Row="0"
+                             IsVisible="{Binding HasError}"
+                             VerticalOptions="Center" HorizontalOptions="Center" Spacing="12">
+            <Label Text="😕 Something went wrong" FontSize="18" HorizontalOptions="Center"/>
+            <Label Text="{Binding ErrorMessage}" FontSize="13" TextColor="Gray"/>
+            <Button Text="Retry" Command="{Binding RetryCommand}"
+                    BackgroundColor="#512BD4" TextColor="White"
+                    CornerRadius="8" HorizontalOptions="Center" Padding="24,10"/>
+        </VerticalStackLayout>
+
+        <!-- Order placed confirmation -->
+        <VerticalStackLayout Grid.Row="0"
+                             IsVisible="{Binding OrderPlaced}"
+                             VerticalOptions="Center" HorizontalOptions="Center"
+                             Spacing="16" Padding="32">
+            <Label Text="✅" FontSize="64" HorizontalOptions="Center"/>
+            <Label Text="Order Placed!" FontSize="28" FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+            <Label Text="Your order has been successfully submitted."
+                   FontSize="15" TextColor="Gray" HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center"/>
+            <Button Text="Continue Shopping"
+                    Command="{Binding ContinueShoppingCommand}"
+                    BackgroundColor="#512BD4" TextColor="White"
+                    CornerRadius="12" HeightRequest="52" Padding="32,0"
+                    Margin="0,16,0,0"/>
+        </VerticalStackLayout>
+
+        <!-- Empty cart -->
+        <VerticalStackLayout Grid.Row="0"
+                             IsVisible="{Binding IsEmpty}"
+                             VerticalOptions="Center" HorizontalOptions="Center"
+                             Spacing="12" Padding="32">
+            <Label Text="🛒" FontSize="64" HorizontalOptions="Center"/>
+            <Label Text="Your cart is empty" FontSize="22" FontAttributes="Bold"
+                   HorizontalOptions="Center"/>
+            <Label Text="Add some products to get started."
+                   FontSize="15" TextColor="Gray" HorizontalOptions="Center"/>
+            <Button Text="Browse Products"
+                    Command="{Binding ContinueShoppingCommand}"
+                    BackgroundColor="#512BD4" TextColor="White"
+                    CornerRadius="12" HeightRequest="52" Padding="32,0"
+                    Margin="0,16,0,0"/>
+        </VerticalStackLayout>
+
+        <!-- Cart items list -->
+        <CollectionView Grid.Row="0"
+                        ItemsSource="{Binding Items}"
+                        IsVisible="{Binding IsNotBusy}"
+                        Margin="12,8">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CartItem">
+                    <Border Margin="0,4" Padding="16"
+                            StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                            <!-- Product name -->
+                            <Label Grid.Row="0" Grid.Column="0"
+                                   Text="{Binding Product.Name}"
+                                   FontSize="15" FontAttributes="Bold"/>
+                            <!-- Remove button -->
+                            <Button Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
+                                    Text="✕"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type pages:CartPage}}, Path=BindingContext.RemoveItemCommand}"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="Transparent"
+                                    TextColor="Gray" FontSize="16"
+                                    WidthRequest="40" HeightRequest="40"
+                                    Padding="0"/>
+                            <!-- Qty × price = total -->
+                            <HorizontalStackLayout Grid.Row="1" Grid.Column="0"
+                                                   Spacing="6" Margin="0,4,0,0">
+                                <Label Text="{Binding Quantity, StringFormat='{0}×'}"
+                                       FontSize="13" TextColor="Gray" VerticalOptions="Center"/>
+                                <Label Text="{Binding Product.Price, StringFormat='${0:F2}'}"
+                                       FontSize="13" TextColor="Gray" VerticalOptions="Center"/>
+                                <Label Text="=" FontSize="13" TextColor="Gray" VerticalOptions="Center"/>
+                                <Label Text="{Binding Total, StringFormat='${0:F2}'}"
+                                       FontSize="14" FontAttributes="Bold"
+                                       TextColor="#512BD4" VerticalOptions="Center"/>
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Footer: total + actions -->
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto"
+              Padding="20,16" RowSpacing="10"
+              IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBoolConverter}}">
+            <BoxView Grid.Row="0" HeightRequest="1" BackgroundColor="#E0E0E0"/>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                <Label Text="Total" FontSize="18" FontAttributes="Bold" VerticalOptions="Center"/>
+                <Label Grid.Column="1"
+                       Text="{Binding Total, StringFormat='${0:F2}'}"
+                       FontSize="22" FontAttributes="Bold" TextColor="#512BD4"
+                       VerticalOptions="Center"/>
+            </Grid>
+            <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Grid.Column="0" Text="Clear Cart"
+                        Command="{Binding ClearCartCommand}"
+                        BackgroundColor="Transparent"
+                        BorderColor="#DC3545" BorderWidth="1"
+                        TextColor="#DC3545" CornerRadius="10" HeightRequest="48"/>
+                <Button Grid.Column="1" Text="Place Order"
+                        Command="{Binding PlaceOrderCommand}"
+                        BackgroundColor="#512BD4" TextColor="White"
+                        CornerRadius="10" HeightRequest="48"
+                        FontAttributes="Bold"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</pages:BasePage>

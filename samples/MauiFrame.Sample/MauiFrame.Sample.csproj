@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Multi-target all MAUI platforms -->
+    <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MauiFrame.Sample</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- App identity -->
+    <ApplicationId>com.mauiframe.sample</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationTitle>MauiFrame Sample</ApplicationTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MAUI assets -->
+    <MauiIcon     Include="Resources/AppIcon/appicon.svg"     ForegroundFile="Resources/AppIcon/appiconfg.svg" Color="#512BD4" />
+    <MauiSplashScreen Include="Resources/Splash/splash.svg"   Color="#512BD4" BaseSize="128,128" />
+    <MauiImage    Include="Resources/Images/*" />
+    <MauiFont     Include="Resources/Fonts/*" />
+    <MauiAsset    Include="Resources/Raw/**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MAUI + CommunityToolkit for the real app -->
+    <PackageReference Include="Microsoft.Maui.Controls"        Version="10.0.0-preview.4.25224.12" />
+    <PackageReference Include="CommunityToolkit.Maui"          Version="11.0.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm"          Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reference both MauiFrame packages -->
+    <ProjectReference Include="..\..\src\MauiFrame.Core\MauiFrame.Core.csproj" />
+    <ProjectReference Include="..\..\src\MauiFrame\MauiFrame.csproj" />
+  </ItemGroup>
+
+</Project>

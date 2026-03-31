@@ -1,0 +1,66 @@
+name: Publish to NuGet
+
+on:
+  release:
+    types: [ published ]   # Trigger: create a GitHub Release tagged v1.0.0
+
+jobs:
+  publish:
+    name: Publish NuGet Packages
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Strip the leading 'v' from the tag (v1.0.0 → 1.0.0)
+      - name: Extract version from release tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      # ── Test before publish ──────────────────────────────────────────────────
+      - name: Restore
+        run: dotnet restore src/MauiFrame.Core/MauiFrame.Core.csproj
+
+      - name: Build
+        run: dotnet build src/MauiFrame.Core/MauiFrame.Core.csproj -c Release --no-restore
+
+      - name: Run Tests
+        run: |
+          dotnet restore tests/MauiFrame.Core.Tests/MauiFrame.Core.Tests.csproj
+          dotnet build   tests/MauiFrame.Core.Tests/MauiFrame.Core.Tests.csproj -c Release --no-restore
+          dotnet run     --project tests/MauiFrame.Core.Tests/MauiFrame.Core.Tests.csproj -c Release
+
+      # ── Pack ─────────────────────────────────────────────────────────────────
+      - name: Pack MauiFrame.Core
+        run: |
+          dotnet pack src/MauiFrame.Core/MauiFrame.Core.csproj \
+            -c Release \
+            /p:Version=${{ steps.version.outputs.VERSION }} \
+            -o ./nupkgs
+
+      # ── Publish to NuGet.org ──────────────────────────────────────────────────
+      # Add NUGET_API_KEY to your repo: Settings → Secrets → Actions → New secret
+      - name: Push MauiFrame.Core to NuGet.org
+        run: |
+          dotnet nuget push ./nupkgs/MauiFrame.Core.${{ steps.version.outputs.VERSION }}.nupkg \
+            --api-key ${{ secrets.NUGET_API_KEY }} \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      - name: Push MauiFrame.Core symbols (.snupkg) to NuGet.org
+        run: |
+          dotnet nuget push ./nupkgs/MauiFrame.Core.${{ steps.version.outputs.VERSION }}.snupkg \
+            --api-key ${{ secrets.NUGET_API_KEY }} \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+      # ── Upload packages as release assets ────────────────────────────────────
+      - name: Upload .nupkg as release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./nupkgs/*.nupkg

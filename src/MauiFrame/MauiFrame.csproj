@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- NuGet Package Metadata -->
+    <PackageId>MauiFrame</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>MauiFrame Contributors</Authors>
+    <Company>MauiFrame</Company>
+    <Description>Production-grade MVVM framework for .NET MAUI. Includes BasePage lifecycle wiring, ShellNavigationService, AlertMessageService, DefaultErrorHandler, and UseMauiFrame() entry point.</Description>
+    <PackageTags>maui;mvvm;viewmodel;navigation;framework;plugin;dotnet;shell</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/yourusername/MauiFrame</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/yourusername/MauiFrame</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MauiFrame.Core\MauiFrame.Core.csproj" />
+  </ItemGroup>
+
+</Project>

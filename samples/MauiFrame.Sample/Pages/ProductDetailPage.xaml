@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:BasePage
+    x:Class="MauiFrame.Sample.Pages.ProductDetailPage"
+    x:TypeArguments="viewmodels:ProductDetailViewModel"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:MauiFrame.Sample.Pages"
+    xmlns:viewmodels="clr-namespace:MauiFrame.Sample.ViewModels"
+    Title="{Binding Title}">
+
+    <ScrollView>
+        <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="20" RowSpacing="0">
+
+            <!-- Loading -->
+            <ActivityIndicator Grid.Row="0"
+                               IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               HorizontalOptions="Center" Margin="40"/>
+
+            <!-- Error -->
+            <VerticalStackLayout Grid.Row="0"
+                                 IsVisible="{Binding HasError}"
+                                 Spacing="12" Margin="0,40">
+                <Label Text="😕 Something went wrong"
+                       FontSize="18" HorizontalOptions="Center"/>
+                <Label Text="{Binding ErrorMessage}"
+                       FontSize="13" TextColor="Gray" HorizontalOptions="Center"/>
+                <Button Text="Retry" Command="{Binding RetryCommand}"
+                        BackgroundColor="#512BD4" TextColor="White"
+                        CornerRadius="8" HorizontalOptions="Center" Padding="24,10"/>
+            </VerticalStackLayout>
+
+            <!-- Product detail card -->
+            <VerticalStackLayout Grid.Row="1"
+                                 IsVisible="{Binding IsNotBusy}"
+                                 Spacing="16">
+
+                <!-- Category + stock badges -->
+                <HorizontalStackLayout Spacing="8">
+                    <Border BackgroundColor="#EDE9F6" Padding="10,4"
+                            StrokeShape="RoundRectangle 12">
+                        <Label Text="{Binding Product.Category}"
+                               TextColor="#512BD4" FontSize="12" FontAttributes="Bold"/>
+                    </Border>
+                    <Border Padding="10,4" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{Binding Product.InStock,
+                                Converter={StaticResource BoolToColorConverter},
+                                ConverterParameter='#E6F4EA|#FDECEA'}">
+                        <Label Text="{Binding Product.InStock,
+                                   Converter={StaticResource BoolToStockConverter}}"
+                               FontSize="12" FontAttributes="Bold"/>
+                    </Border>
+                </HorizontalStackLayout>
+
+                <!-- Name -->
+                <Label Text="{Binding Product.Name}"
+                       FontSize="26" FontAttributes="Bold"
+                       LineBreakMode="WordWrap"/>
+
+                <!-- Price -->
+                <Label Text="{Binding Product.Price, StringFormat='${0:F2}'}"
+                       FontSize="32" FontAttributes="Bold"
+                       TextColor="#512BD4"/>
+
+                <!-- Description -->
+                <Label Text="{Binding Product.Description}"
+                       FontSize="15" TextColor="Gray"
+                       LineBreakMode="WordWrap" LineHeight="1.4"/>
+
+                <!-- Divider -->
+                <BoxView HeightRequest="1" BackgroundColor="#E0E0E0" Margin="0,8"/>
+
+                <!-- Quantity selector -->
+                <Label Text="Quantity" FontSize="15" FontAttributes="Bold"/>
+                <Grid ColumnDefinitions="44,64,44" ColumnSpacing="0"
+                      HorizontalOptions="Start">
+                    <Button Grid.Column="0" Text="−"
+                            Command="{Binding DecreaseQuantityCommand}"
+                            BackgroundColor="#F0F0F0" TextColor="Black"
+                            CornerRadius="8" FontSize="20" Padding="0"/>
+                    <Border Grid.Column="1" StrokeShape="RoundRectangle 8"
+                            Stroke="#E0E0E0" Padding="0">
+                        <Label Text="{Binding Quantity}"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               FontSize="18" FontAttributes="Bold"/>
+                    </Border>
+                    <Button Grid.Column="2" Text="+"
+                            Command="{Binding IncreaseQuantityCommand}"
+                            BackgroundColor="#512BD4" TextColor="White"
+                            CornerRadius="8" FontSize="20" Padding="0"/>
+                </Grid>
+
+                <!-- Line total -->
+                <HorizontalStackLayout Spacing="8">
+                    <Label Text="Total:" FontSize="15" VerticalOptions="Center"/>
+                    <Label Text="{Binding LineTotal, StringFormat='${0:F2}'}"
+                           FontSize="18" FontAttributes="Bold"
+                           TextColor="#512BD4" VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+
+            <!-- Add to cart / already added -->
+            <Grid Grid.Row="3" Margin="0,24,0,0" RowDefinitions="Auto,Auto">
+                <Button Grid.Row="0"
+                        Text="Add to Cart"
+                        Command="{Binding AddToCartCommand}"
+                        BackgroundColor="#512BD4" TextColor="White"
+                        CornerRadius="12" HeightRequest="52" FontSize="16"
+                        IsVisible="{Binding AddedToCart, Converter={StaticResource InverseBoolConverter}}"
+                        IsEnabled="{Binding Product.InStock}"/>
+                <Button Grid.Row="0"
+                        Text="✓ Added to Cart"
+                        BackgroundColor="#4CAF50" TextColor="White"
+                        CornerRadius="12" HeightRequest="52" FontSize="16"
+                        IsVisible="{Binding AddedToCart}"
+                        IsEnabled="False"/>
+                <Button Grid.Row="1" Text="← Back"
+                        Command="{Binding GoBackCommand}"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light=#512BD4, Dark=#AC99EA}"
+                        Margin="0,8,0,0"/>
+            </Grid>
+
+        </Grid>
+    </ScrollView>
+</pages:BasePage>

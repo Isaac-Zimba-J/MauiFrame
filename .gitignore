@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+nupkgs/
+*.user
+*.suo
+.vs/
+.idea/
+.DS_Store
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!**/packages/repositories.config
+
+# Test results
+test-results/
+TestResults/
+coverage/
+
+# Rider / VS
+*.DotSettings.user

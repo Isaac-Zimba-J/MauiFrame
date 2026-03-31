@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:BasePage
+    x:Class="MauiFrame.Sample.Pages.ProductListPage"
+    x:TypeArguments="viewmodels:ProductListViewModel"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:MauiFrame.Sample.Pages"
+    xmlns:viewmodels="clr-namespace:MauiFrame.Sample.ViewModels"
+    xmlns:models="clr-namespace:MauiFrame.Sample.Models"
+    Title="{Binding Title}">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="*,Auto" Padding="0,0,16,0">
+            <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold"
+                   VerticalOptions="Center"/>
+            <Button Grid.Column="1" Text="🛒" Command="{Binding GoToCartCommand}"
+                    BackgroundColor="Transparent" FontSize="20">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding CartCount}" Value="0">
+                        <Setter Property="Text" Value="🛒"/>
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- Search bar -->
+        <SearchBar Grid.Row="0" Placeholder="Search products..."
+                   Text="{Binding SearchText}"
+                   Margin="12,8"/>
+
+        <!-- Category filter -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Categories}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding SelectedCategory}"
+                        HeightRequest="44"
+                        ItemsLayout="HorizontalList">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Border Margin="4,4" Padding="12,6"
+                            BackgroundColor="{AppThemeBinding Light=#F0F0F0, Dark=#2D2D2D}"
+                            StrokeShape="RoundRectangle 20">
+                        <Label Text="{Binding .}" FontSize="13"/>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Loading indicator -->
+        <ActivityIndicator Grid.Row="2"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}"
+                           VerticalOptions="Center"
+                           HorizontalOptions="Center"
+                           Color="{AppThemeBinding Light=#512BD4, Dark=#AC99EA}"/>
+
+        <!-- Error state -->
+        <VerticalStackLayout Grid.Row="2"
+                             IsVisible="{Binding HasError}"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Center"
+                             Spacing="12">
+            <Label Text="😕 Something went wrong"
+                   FontSize="18" HorizontalOptions="Center"/>
+            <Label Text="{Binding ErrorMessage}"
+                   FontSize="13" TextColor="Gray"
+                   HorizontalOptions="Center"/>
+            <Button Text="Retry" Command="{Binding RetryCommand}"
+                    BackgroundColor="#512BD4" TextColor="White"
+                    CornerRadius="8" Padding="24,10"/>
+        </VerticalStackLayout>
+
+        <!-- Product grid -->
+        <CollectionView Grid.Row="2"
+                        ItemsSource="{Binding FilteredProducts}"
+                        IsVisible="{Binding IsNotBusy}"
+                        SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="8" VerticalItemSpacing="8"/>
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Product">
+                    <Border Padding="12" Margin="4"
+                            StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}">
+                        <Grid RowDefinitions="*,Auto,Auto,Auto">
+                            <!-- Category badge -->
+                            <Border Grid.Row="0" BackgroundColor="#EDE9F6"
+                                    HorizontalOptions="Start" Padding="6,2"
+                                    StrokeShape="RoundRectangle 8" Margin="0,0,0,8">
+                                <Label Text="{Binding Category}" FontSize="10" TextColor="#512BD4"/>
+                            </Border>
+
+                            <!-- Name -->
+                            <Label Grid.Row="1" Text="{Binding Name}"
+                                   FontAttributes="Bold" FontSize="14"
+                                   LineBreakMode="WordWrap"/>
+
+                            <!-- Price + stock -->
+                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,4">
+                                <Label Text="{Binding Price, StringFormat='${0:F2}'}"
+                                       FontSize="16" FontAttributes="Bold"
+                                       TextColor="#512BD4"/>
+                                <Label Grid.Column="1"
+                                       Text="{Binding InStock, Converter={StaticResource BoolToStockConverter}}"
+                                       FontSize="11" VerticalOptions="End"/>
+                            </Grid>
+
+                            <!-- Actions -->
+                            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                                <Button Text="View"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type pages:ProductListPage}}, Path=BindingContext.ViewProductCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="Transparent"
+                                        BorderColor="#512BD4" BorderWidth="1"
+                                        TextColor="#512BD4" CornerRadius="6"
+                                        FontSize="12" Padding="0,6"/>
+                                <Button Grid.Column="1" Text="+"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type pages:ProductListPage}}, Path=BindingContext.AddToCartCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="#512BD4" TextColor="White"
+                                        CornerRadius="6" WidthRequest="36" HeightRequest="36"
+                                        FontSize="18" Padding="0"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Out of stock toggle -->
+        <HorizontalStackLayout Grid.Row="3" Spacing="8" Padding="16,8"
+                               HorizontalOptions="End">
+            <Label Text="Show out of stock" VerticalOptions="Center" FontSize="13"/>
+            <Switch IsToggled="{Binding ShowOutOfStock}"/>
+        </HorizontalStackLayout>
+
+    </Grid>
+</pages:BasePage>
